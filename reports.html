@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Quranic School Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Al-Quran School</h2>
+                <button id="closeSidebar" class="mobile-only">&times;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span>📊</span> Dashboard</a>
+                <a href="students.html" class="nav-link admin-only"><span>👥</span> Students</a>
+                <a href="teachers.html" class="nav-link admin-only"><span>👨‍🏫</span> Teachers</a>
+                <a href="reg-student.html" class="nav-link admin-only"><span>📝</span> Reg. Student</a>
+                <a href="reg-teacher.html" class="nav-link admin-only"><span>👨‍🔬</span> Reg. Teacher</a>
+                <a href="attendance.html" class="nav-link"><span>📅</span> Attendance</a>
+                <a href="payments.html" class="nav-link admin-only"><span>💳</span> Payments</a>
+                <a href="reports.html" class="nav-link active admin-only"><span>📈</span> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary full-width">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="menuToggle" class="mobile-only">☰</button>
+                <div class="title-area">
+                    <h1>Management Reports</h1>
+                </div>
+                <div class="user-info"><span id="currentRoleDisplay" class="role-badge">Admin</span></div>
+            </header>
+
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Financial & Enrollment Summary</h3>
+                        <select id="reportFilterMonth" style="max-width:200px">
+                            <option value="all">Yearly Overview</option>
+                            <option>January</option>
+                            <option>February</option>
+                            <option>March</option>
+                            <option>April</option>
+                            <option>May</option>
+                            <option>June</option>
+                            <option>July</option>
+                            <option>August</option>
+                            <option>September</option>
+                            <option>October</option>
+                            <option>November</option>
+                            <option>December</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Details</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Student Attendance History</h3>
+                        <div style="display:flex; gap:10px">
+                            <select id="reportStudentFilter" style="max-width:200px">
+                                <option value="all">All Students</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="generateAttendanceReport()">Filter</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="attendanceReportTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Student</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:20px; display:flex; gap:10px">
+                        <button class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const populateStudents = () => {
+            const select = document.getElementById('reportStudentFilter');
+            state.students.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.innerText = s.name;
+                select.appendChild(opt);
+            });
+        };
+
+        const generateReport = () => {
+            const m = document.getElementById('reportFilterMonth').value;
+            const paid = state.payments.filter(p => (m === 'all' || p.month === m) && p.status === 'Paid');
+
+            // Calculate total based on individual student fees if possible
+            let total = 0;
+            paid.forEach(p => {
+                const student = state.students.find(s => s.id == p.studentId);
+                total += parseInt(student ? (student.fee || 200) : 200);
+            });
+
+            const tbody = document.querySelector('#reportTable tbody');
+            tbody.innerHTML = `
+                <tr><td>Financials</td><td>Total Fees Collected</td><td>$${total}</td></tr>
+                <tr><td>Students</td><td>Total Active Enrollment</td><td>${state.students.length}</td></tr>
+                <tr><td>Staff</td><td>Active Teaching Staff</td><td>${state.teachers.length}</td></tr>
+            `;
+        };
+
+        const generateAttendanceReport = () => {
+            const studentId = document.getElementById('reportStudentFilter').value;
+            const tbody = document.querySelector('#attendanceReportTable tbody');
+            tbody.innerHTML = '';
+
+            Object.keys(state.attendance).sort().reverse().forEach(date => {
+                const records = state.attendance[date];
+                records.forEach(rec => {
+                    if (studentId === 'all' || rec.id == studentId) {
+                        const student = state.students.find(s => s.id == rec.id);
+                        if (!student) return;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${date}</td>
+                            <td>${student.name}</td>
+                            <td><span class="badge badge-${rec.status}">${rec.status.toUpperCase()}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+                });
+            });
+        };
+
+        window.onload = () => {
+            populateStudents();
+            generateReport();
+            generateAttendanceReport();
+        };
+        document.getElementById('reportFilterMonth').onchange = generateReport;
+    </script>
+</body>
+
+</html>

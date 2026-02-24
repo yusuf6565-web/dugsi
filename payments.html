@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - Quranic School Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Al-Quran School</h2>
+                <button id="closeSidebar" class="mobile-only">&times;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span>📊</span> Dashboard</a>
+                <a href="students.html" class="nav-link admin-only"><span>👥</span> Students</a>
+                <a href="teachers.html" class="nav-link admin-only"><span>👨‍🏫</span> Teachers</a>
+                <a href="reg-student.html" class="nav-link admin-only"><span>📝</span> Reg. Student</a>
+                <a href="reg-teacher.html" class="nav-link admin-only"><span>👨‍🔬</span> Reg. Teacher</a>
+                <a href="attendance.html" class="nav-link"><span>📅</span> Attendance</a>
+                <a href="payments.html" class="nav-link active admin-only"><span>💳</span> Payments</a>
+                <a href="reports.html" class="nav-link admin-only"><span>📈</span> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary full-width">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="menuToggle" class="mobile-only">☰</button>
+                <div class="title-area">
+                    <h1>Fees & Payments</h1>
+                </div>
+                <div class="user-info"><span id="currentRoleDisplay" class="role-badge">Admin</span></div>
+            </header>
+
+            <div class="content-area">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payment Ledger</h3>
+                        <div style="display:flex; gap:10px">
+                            <select id="paymentMonth">
+                                <option>January</option>
+                                <option>February</option>
+                                <option>March</option>
+                                <option>April</option>
+                                <option>May</option>
+                                <option>June</option>
+                                <option>July</option>
+                                <option>August</option>
+                                <option>September</option>
+                                <option>October</option>
+                                <option>November</option>
+                                <option>December</option>
+                            </select>
+                            <select id="paymentFilter">
+                                <option value="all">All</option>
+                                <option value="paid">Paid</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="paymentTable">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Month</th>
+                                    <th>Fee</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const renderPayments = () => {
+            const month = document.getElementById('paymentMonth').value;
+            const filter = document.getElementById('paymentFilter').value;
+            const tbody = document.querySelector('#paymentTable tbody');
+            tbody.innerHTML = '';
+
+            state.students.forEach(s => {
+                let p = state.payments.find(pay => pay.studentId == s.id && pay.month == month);
+                const studentFee = s.fee || 200; // Default to 200 if not set
+
+                if (!p) {
+                    p = { studentId: s.id, month, status: 'Pending', amount: studentFee };
+                    state.payments.push(p);
+                }
+
+                if (filter !== 'all' && p.status.toLowerCase() !== filter) return;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.name} <br><small>${s.level}</small></td>
+                        <td>${month}</td>
+                        <td>$${studentFee}</td>
+                        <td><span class="badge badge-${p.status.toLowerCase()}">${p.status}</span></td>
+                        <td><button class="btn btn-secondary btn-sm" onclick="togglePay(${s.id}, '${month}')">Toggle</button></td>
+                    </tr>
+                `;
+            });
+        };
+
+        window.togglePay = (sid, m) => {
+            const p = state.payments.find(pay => pay.studentId == sid && pay.month == m);
+            if (p) p.status = p.status === 'Paid' ? 'Pending' : 'Paid';
+            localStorage.setItem('qsms_v2_payments', JSON.stringify(state.payments));
+            renderPayments();
+        };
+
+        document.getElementById('paymentMonth').onchange = renderPayments;
+        document.getElementById('paymentFilter').onchange = renderPayments;
+        window.onload = renderPayments;
+    </script>
+</body>
+
+</html>

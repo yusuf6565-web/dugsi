@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reg Teacher - Quranic School Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Al-Quran School</h2>
+                <button id="closeSidebar" class="mobile-only">&times;</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link"><span>📊</span> Dashboard</a>
+                <a href="students.html" class="nav-link admin-only"><span>👥</span> Students</a>
+                <a href="teachers.html" class="nav-link admin-only"><span>👨‍🏫</span> Teachers</a>
+                <a href="reg-student.html" class="nav-link admin-only"><span>📝</span> Reg. Student</a>
+                <a href="reg-teacher.html" class="nav-link active admin-only"><span>👨‍🔬</span> Reg. Teacher</a>
+                <a href="attendance.html" class="nav-link"><span>📅</span> Attendance</a>
+                <a href="payments.html" class="nav-link admin-only"><span>💳</span> Payments</a>
+                <a href="reports.html" class="nav-link admin-only"><span>📈</span> Reports</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-secondary full-width">Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="menuToggle" class="mobile-only">☰</button>
+                <div class="title-area">
+                    <h1>Register Teacher</h1>
+                </div>
+                <div class="user-info"><span id="currentRoleDisplay" class="role-badge">Admin</span></div>
+            </header>
+
+            <div class="content-area">
+                <div class="card form-card">
+                    <h3>Register New Teacher</h3>
+                    <form id="teacherRegForm">
+                        <div class="form-group-grid">
+                            <div class="form-group">
+                                <label>Teacher Name</label>
+                                <input type="text" id="tRegName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Username (Login)</label>
+                                <input type="text" id="tRegUser" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="tRegPass" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Assigned Class</label>
+                                <input type="text" id="tRegClass" placeholder="e.g. Class A, Class B" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="tRegPhone" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Join Date</label>
+                                <input type="date" id="tRegDate" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Add Teacher</button>
+                            <button type="reset" class="btn btn-secondary">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('teacherRegForm').onsubmit = (e) => {
+            e.preventDefault();
+            const teacher = {
+                id: Date.now(),
+                name: document.getElementById('tRegName').value,
+                assignedClass: document.getElementById('tRegClass').value,
+                username: document.getElementById('tRegUser').value,
+                password: document.getElementById('tRegPass').value,
+                phone: document.getElementById('tRegPhone').value,
+                date: document.getElementById('tRegDate').value,
+                status: 'Active'
+            };
+            state.teachers.push(teacher);
+            localStorage.setItem('qsms_v2_teachers', JSON.stringify(state.teachers));
+            alert('Teacher added successfully!');
+            window.location.href = 'teachers.html';
+        };
+    </script>
+</body>
+
+</html>
